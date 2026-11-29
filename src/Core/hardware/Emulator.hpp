@@ -1,9 +1,11 @@
 // Copyright (c) 2012-2018, The CryptoNote developers, The Bytecoin developers.
+// Copyright (c) 2026, ShadowNote fork modifications.
 // Licensed under the GNU Lesser General Public License. See LICENSE for details.
 
 #pragma once
 
 #include <cstdint>
+#include <limits>
 #include <memory>
 #include "HardwareWallet.hpp"
 
@@ -29,7 +31,7 @@ class Emulator : public HardwareWallet {
 	mutable SecretKey last_address_audit_secret_key;
 	void prepare_address(size_t address_index) const;
 	void prepare_address(size_t address_index, PublicKey *address_S, PublicKey *address_Sv) const;
-	struct KeccakStream {  // Naive implemenatation, real hardware will use fixed 200+4 bytes rep
+	struct KeccakStream {  // Naive implementation, real hardware will use fixed 200+4 bytes rep
 		common::BinaryArray ba;
 
 		void append(const unsigned char *data, size_t size);
