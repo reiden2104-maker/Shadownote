@@ -1,10 +1,14 @@
 // Copyright (c) 2012-2018, The CryptoNote developers, The Bytecoin developers.
+// Copyright (c) 2026, ShadowNote fork modifications.
 // Licensed under the GNU Lesser General Public License. See LICENSE for details.
 
 #pragma once
 
 #include <cstdint>
 #include <memory>
+#include <stdexcept>
+#include <string>
+#include <vector>
 #include "CryptoNote.hpp"
 
 namespace cn { namespace hardware {
