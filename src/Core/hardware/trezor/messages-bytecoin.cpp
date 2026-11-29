@@ -1,9 +1,9 @@
-#include "messages-bytecoin.hpp"
+#include "messages-shadownote.hpp"
 #include "protobuf.hpp"
 
 namespace protobuf {
 
-void read(::hw::trezor::messages::bytecoin::BytecoinStartRequest &v, iterator s, iterator e) {
+void read(::hw::trezor::messages::shadownote::ShadowNoteStartRequest &v, iterator s, iterator e) {
 	while (s != e) {
 		auto m          = read_varint(&s, e);
 		auto field_type = static_cast<unsigned>(m & 7);
@@ -11,12 +11,12 @@ void read(::hw::trezor::messages::bytecoin::BytecoinStartRequest &v, iterator s,
 	}
 }
 
-std::string write(const ::hw::trezor::messages::bytecoin::BytecoinStartRequest &v) {
+std::string write(const ::hw::trezor::messages::shadownote::ShadowNoteStartRequest &v) {
 	std::string s;
 	return s;
 }
 
-void read(::hw::trezor::messages::bytecoin::BytecoinStartResponse &v, iterator s, iterator e) {
+void read(::hw::trezor::messages::shadownote::ShadowNoteStartResponse &v, iterator s, iterator e) {
 	while (s != e) {
 		auto m            = read_varint(&s, e);
 		auto field_type   = static_cast<unsigned>(m & 7);
@@ -36,7 +36,7 @@ void read(::hw::trezor::messages::bytecoin::BytecoinStartResponse &v, iterator s
 	}
 }
 
-std::string write(const ::hw::trezor::messages::bytecoin::BytecoinStartResponse &v) {
+std::string write(const ::hw::trezor::messages::shadownote::ShadowNoteStartResponse &v) {
 	std::string s;
 	if (!v.version.empty())
 		write_field_string(1, v.version, s);
@@ -51,7 +51,7 @@ std::string write(const ::hw::trezor::messages::bytecoin::BytecoinStartResponse 
 	return s;
 }
 
-void read(::hw::trezor::messages::bytecoin::BytecoinScanOutputsRequest &v, iterator s, iterator e) {
+void read(::hw::trezor::messages::shadownote::ShadowNoteScanOutputsRequest &v, iterator s, iterator e) {
 	while (s != e) {
 		auto m            = read_varint(&s, e);
 		auto field_type   = static_cast<unsigned>(m & 7);
@@ -63,14 +63,14 @@ void read(::hw::trezor::messages::bytecoin::BytecoinScanOutputsRequest &v, itera
 	}
 }
 
-std::string write(const ::hw::trezor::messages::bytecoin::BytecoinScanOutputsRequest &v) {
+std::string write(const ::hw::trezor::messages::shadownote::ShadowNoteScanOutputsRequest &v) {
 	std::string s;
 	for (const auto &vv : v.output_public_key)
 		write_field_string(1, vv, s);
 	return s;
 }
 
-void read(::hw::trezor::messages::bytecoin::BytecoinScanOutputsResponse &v, iterator s, iterator e) {
+void read(::hw::trezor::messages::shadownote::ShadowNoteScanOutputsResponse &v, iterator s, iterator e) {
 	while (s != e) {
 		auto m            = read_varint(&s, e);
 		auto field_type   = static_cast<unsigned>(m & 7);
@@ -82,14 +82,14 @@ void read(::hw::trezor::messages::bytecoin::BytecoinScanOutputsResponse &v, iter
 	}
 }
 
-std::string write(const ::hw::trezor::messages::bytecoin::BytecoinScanOutputsResponse &v) {
+std::string write(const ::hw::trezor::messages::shadownote::ShadowNoteScanOutputsResponse &v) {
 	std::string s;
 	for (const auto &vv : v.Pv)
 		write_field_string(1, vv, s);
 	return s;
 }
 
-void read(::hw::trezor::messages::bytecoin::BytecoinGenerateKeyimageRequest &v, iterator s, iterator e) {
+void read(::hw::trezor::messages::shadownote::ShadowNoteGenerateKeyimageRequest &v, iterator s, iterator e) {
 	while (s != e) {
 		auto m            = read_varint(&s, e);
 		auto field_type   = static_cast<unsigned>(m & 7);
@@ -103,7 +103,7 @@ void read(::hw::trezor::messages::bytecoin::BytecoinGenerateKeyimageRequest &v, 
 	}
 }
 
-std::string write(const ::hw::trezor::messages::bytecoin::BytecoinGenerateKeyimageRequest &v) {
+std::string write(const ::hw::trezor::messages::shadownote::ShadowNoteGenerateKeyimageRequest &v) {
 	std::string s;
 	if (!v.output_secret_hash_arg.empty())
 		write_field_string(1, v.output_secret_hash_arg, s);
@@ -112,7 +112,7 @@ std::string write(const ::hw::trezor::messages::bytecoin::BytecoinGenerateKeyima
 	return s;
 }
 
-void read(::hw::trezor::messages::bytecoin::BytecoinGenerateKeyimageResponse &v, iterator s, iterator e) {
+void read(::hw::trezor::messages::shadownote::ShadowNoteGenerateKeyimageResponse &v, iterator s, iterator e) {
 	while (s != e) {
 		auto m            = read_varint(&s, e);
 		auto field_type   = static_cast<unsigned>(m & 7);
@@ -124,14 +124,14 @@ void read(::hw::trezor::messages::bytecoin::BytecoinGenerateKeyimageResponse &v,
 	}
 }
 
-std::string write(const ::hw::trezor::messages::bytecoin::BytecoinGenerateKeyimageResponse &v) {
+std::string write(const ::hw::trezor::messages::shadownote::ShadowNoteGenerateKeyimageResponse &v) {
 	std::string s;
 	if (!v.keyimage.empty())
 		write_field_string(1, v.keyimage, s);
 	return s;
 }
 
-void read(::hw::trezor::messages::bytecoin::BytecoinGenerateOutputSeedRequest &v, iterator s, iterator e) {
+void read(::hw::trezor::messages::shadownote::ShadowNoteGenerateOutputSeedRequest &v, iterator s, iterator e) {
 	while (s != e) {
 		auto m            = read_varint(&s, e);
 		auto field_type   = static_cast<unsigned>(m & 7);
@@ -145,7 +145,7 @@ void read(::hw::trezor::messages::bytecoin::BytecoinGenerateOutputSeedRequest &v
 	}
 }
 
-std::string write(const ::hw::trezor::messages::bytecoin::BytecoinGenerateOutputSeedRequest &v) {
+std::string write(const ::hw::trezor::messages::shadownote::ShadowNoteGenerateOutputSeedRequest &v) {
 	std::string s;
 	if (!v.tx_inputs_hash.empty())
 		write_field_string(1, v.tx_inputs_hash, s);
@@ -154,7 +154,7 @@ std::string write(const ::hw::trezor::messages::bytecoin::BytecoinGenerateOutput
 	return s;
 }
 
-void read(::hw::trezor::messages::bytecoin::BytecoinGenerateOutputSeedResponse &v, iterator s, iterator e) {
+void read(::hw::trezor::messages::shadownote::ShadowNoteGenerateOutputSeedResponse &v, iterator s, iterator e) {
 	while (s != e) {
 		auto m            = read_varint(&s, e);
 		auto field_type   = static_cast<unsigned>(m & 7);
@@ -166,14 +166,14 @@ void read(::hw::trezor::messages::bytecoin::BytecoinGenerateOutputSeedResponse &
 	}
 }
 
-std::string write(const ::hw::trezor::messages::bytecoin::BytecoinGenerateOutputSeedResponse &v) {
+std::string write(const ::hw::trezor::messages::shadownote::ShadowNoteGenerateOutputSeedResponse &v) {
 	std::string s;
 	if (!v.output_seed.empty())
 		write_field_string(1, v.output_seed, s);
 	return s;
 }
 
-void read(::hw::trezor::messages::bytecoin::BytecoinExportViewWalletRequest &v, iterator s, iterator e) {
+void read(::hw::trezor::messages::shadownote::ShadowNoteExportViewWalletRequest &v, iterator s, iterator e) {
 	while (s != e) {
 		auto m          = read_varint(&s, e);
 		auto field_type = static_cast<unsigned>(m & 7);
@@ -181,12 +181,12 @@ void read(::hw::trezor::messages::bytecoin::BytecoinExportViewWalletRequest &v, 
 	}
 }
 
-std::string write(const ::hw::trezor::messages::bytecoin::BytecoinExportViewWalletRequest &v) {
+std::string write(const ::hw::trezor::messages::shadownote::ShadowNoteExportViewWalletRequest &v) {
 	std::string s;
 	return s;
 }
 
-void read(::hw::trezor::messages::bytecoin::BytecoinExportViewWalletResponse &v, iterator s, iterator e) {
+void read(::hw::trezor::messages::shadownote::ShadowNoteExportViewWalletResponse &v, iterator s, iterator e) {
 	while (s != e) {
 		auto m            = read_varint(&s, e);
 		auto field_type   = static_cast<unsigned>(m & 7);
@@ -204,7 +204,7 @@ void read(::hw::trezor::messages::bytecoin::BytecoinExportViewWalletResponse &v,
 	}
 }
 
-std::string write(const ::hw::trezor::messages::bytecoin::BytecoinExportViewWalletResponse &v) {
+std::string write(const ::hw::trezor::messages::shadownote::ShadowNoteExportViewWalletResponse &v) {
 	std::string s;
 	if (!v.audit_key_base_secret_key.empty())
 		write_field_string(1, v.audit_key_base_secret_key, s);
@@ -217,7 +217,7 @@ std::string write(const ::hw::trezor::messages::bytecoin::BytecoinExportViewWall
 	return s;
 }
 
-void read(::hw::trezor::messages::bytecoin::BytecoinSignStartRequest &v, iterator s, iterator e) {
+void read(::hw::trezor::messages::shadownote::ShadowNoteSignStartRequest &v, iterator s, iterator e) {
 	while (s != e) {
 		auto m            = read_varint(&s, e);
 		auto field_type   = static_cast<unsigned>(m & 7);
@@ -237,7 +237,7 @@ void read(::hw::trezor::messages::bytecoin::BytecoinSignStartRequest &v, iterato
 	}
 }
 
-std::string write(const ::hw::trezor::messages::bytecoin::BytecoinSignStartRequest &v) {
+std::string write(const ::hw::trezor::messages::shadownote::ShadowNoteSignStartRequest &v) {
 	std::string s;
 	if (v.version != 0)
 		write_field_varint(1, v.version, s);
@@ -252,7 +252,7 @@ std::string write(const ::hw::trezor::messages::bytecoin::BytecoinSignStartReque
 	return s;
 }
 
-void read(::hw::trezor::messages::bytecoin::BytecoinEmptyResponse &v, iterator s, iterator e) {
+void read(::hw::trezor::messages::shadownote::ShadowNoteEmptyResponse &v, iterator s, iterator e) {
 	while (s != e) {
 		auto m          = read_varint(&s, e);
 		auto field_type = static_cast<unsigned>(m & 7);
@@ -260,12 +260,12 @@ void read(::hw::trezor::messages::bytecoin::BytecoinEmptyResponse &v, iterator s
 	}
 }
 
-std::string write(const ::hw::trezor::messages::bytecoin::BytecoinEmptyResponse &v) {
+std::string write(const ::hw::trezor::messages::shadownote::ShadowNoteEmptyResponse &v) {
 	std::string s;
 	return s;
 }
 
-void read(::hw::trezor::messages::bytecoin::BytecoinSignAddInputRequest &v, iterator s, iterator e) {
+void read(::hw::trezor::messages::shadownote::ShadowNoteSignAddInputRequest &v, iterator s, iterator e) {
 	while (s != e) {
 		auto m            = read_varint(&s, e);
 		auto field_type   = static_cast<unsigned>(m & 7);
@@ -285,7 +285,7 @@ void read(::hw::trezor::messages::bytecoin::BytecoinSignAddInputRequest &v, iter
 	}
 }
 
-std::string write(const ::hw::trezor::messages::bytecoin::BytecoinSignAddInputRequest &v) {
+std::string write(const ::hw::trezor::messages::shadownote::ShadowNoteSignAddInputRequest &v) {
 	std::string s;
 	if (v.amount != 0)
 		write_field_varint(1, v.amount, s);
@@ -298,7 +298,7 @@ std::string write(const ::hw::trezor::messages::bytecoin::BytecoinSignAddInputRe
 	return s;
 }
 
-void read(::hw::trezor::messages::bytecoin::BytecoinSignAddOutputRequest &v, iterator s, iterator e) {
+void read(::hw::trezor::messages::shadownote::ShadowNoteSignAddOutputRequest &v, iterator s, iterator e) {
 	while (s != e) {
 		auto m            = read_varint(&s, e);
 		auto field_type   = static_cast<unsigned>(m & 7);
@@ -320,7 +320,7 @@ void read(::hw::trezor::messages::bytecoin::BytecoinSignAddOutputRequest &v, ite
 	}
 }
 
-std::string write(const ::hw::trezor::messages::bytecoin::BytecoinSignAddOutputRequest &v) {
+std::string write(const ::hw::trezor::messages::shadownote::ShadowNoteSignAddOutputRequest &v) {
 	std::string s;
 	if (v.change)
 		write_field_varint(1, v.change ? 1 : 0, s);
@@ -337,7 +337,7 @@ std::string write(const ::hw::trezor::messages::bytecoin::BytecoinSignAddOutputR
 	return s;
 }
 
-void read(::hw::trezor::messages::bytecoin::BytecoinSignAddOutputResponse &v, iterator s, iterator e) {
+void read(::hw::trezor::messages::shadownote::ShadowNoteSignAddOutputResponse &v, iterator s, iterator e) {
 	while (s != e) {
 		auto m            = read_varint(&s, e);
 		auto field_type   = static_cast<unsigned>(m & 7);
@@ -353,7 +353,7 @@ void read(::hw::trezor::messages::bytecoin::BytecoinSignAddOutputResponse &v, it
 	}
 }
 
-std::string write(const ::hw::trezor::messages::bytecoin::BytecoinSignAddOutputResponse &v) {
+std::string write(const ::hw::trezor::messages::shadownote::ShadowNoteSignAddOutputResponse &v) {
 	std::string s;
 	if (!v.public_key.empty())
 		write_field_string(1, v.public_key, s);
@@ -364,7 +364,7 @@ std::string write(const ::hw::trezor::messages::bytecoin::BytecoinSignAddOutputR
 	return s;
 }
 
-void read(::hw::trezor::messages::bytecoin::BytecoinSignAddExtraRequest &v, iterator s, iterator e) {
+void read(::hw::trezor::messages::shadownote::ShadowNoteSignAddExtraRequest &v, iterator s, iterator e) {
 	while (s != e) {
 		auto m            = read_varint(&s, e);
 		auto field_type   = static_cast<unsigned>(m & 7);
@@ -376,14 +376,14 @@ void read(::hw::trezor::messages::bytecoin::BytecoinSignAddExtraRequest &v, iter
 	}
 }
 
-std::string write(const ::hw::trezor::messages::bytecoin::BytecoinSignAddExtraRequest &v) {
+std::string write(const ::hw::trezor::messages::shadownote::ShadowNoteSignAddExtraRequest &v) {
 	std::string s;
 	if (!v.extra_chunk.empty())
 		write_field_string(1, v.extra_chunk, s);
 	return s;
 }
 
-void read(::hw::trezor::messages::bytecoin::BytecoinSignStepARequest &v, iterator s, iterator e) {
+void read(::hw::trezor::messages::shadownote::ShadowNoteSignStepARequest &v, iterator s, iterator e) {
 	while (s != e) {
 		auto m            = read_varint(&s, e);
 		auto field_type   = static_cast<unsigned>(m & 7);
@@ -397,7 +397,7 @@ void read(::hw::trezor::messages::bytecoin::BytecoinSignStepARequest &v, iterato
 	}
 }
 
-std::string write(const ::hw::trezor::messages::bytecoin::BytecoinSignStepARequest &v) {
+std::string write(const ::hw::trezor::messages::shadownote::ShadowNoteSignStepARequest &v) {
 	std::string s;
 	if (!v.output_secret_hash_arg.empty())
 		write_field_string(1, v.output_secret_hash_arg, s);
@@ -406,7 +406,7 @@ std::string write(const ::hw::trezor::messages::bytecoin::BytecoinSignStepAReque
 	return s;
 }
 
-void read(::hw::trezor::messages::bytecoin::BytecoinSignStepAResponse &v, iterator s, iterator e) {
+void read(::hw::trezor::messages::shadownote::ShadowNoteSignStepAResponse &v, iterator s, iterator e) {
 	while (s != e) {
 		auto m            = read_varint(&s, e);
 		auto field_type   = static_cast<unsigned>(m & 7);
@@ -422,7 +422,7 @@ void read(::hw::trezor::messages::bytecoin::BytecoinSignStepAResponse &v, iterat
 	}
 }
 
-std::string write(const ::hw::trezor::messages::bytecoin::BytecoinSignStepAResponse &v) {
+std::string write(const ::hw::trezor::messages::shadownote::ShadowNoteSignStepAResponse &v) {
 	std::string s;
 	if (!v.sig_p.empty())
 		write_field_string(1, v.sig_p, s);
@@ -433,7 +433,7 @@ std::string write(const ::hw::trezor::messages::bytecoin::BytecoinSignStepARespo
 	return s;
 }
 
-void read(::hw::trezor::messages::bytecoin::BytecoinSignStepAMoreDataRequest &v, iterator s, iterator e) {
+void read(::hw::trezor::messages::shadownote::ShadowNoteSignStepAMoreDataRequest &v, iterator s, iterator e) {
 	while (s != e) {
 		auto m            = read_varint(&s, e);
 		auto field_type   = static_cast<unsigned>(m & 7);
@@ -445,14 +445,14 @@ void read(::hw::trezor::messages::bytecoin::BytecoinSignStepAMoreDataRequest &v,
 	}
 }
 
-std::string write(const ::hw::trezor::messages::bytecoin::BytecoinSignStepAMoreDataRequest &v) {
+std::string write(const ::hw::trezor::messages::shadownote::ShadowNoteSignStepAMoreDataRequest &v) {
 	std::string s;
 	if (!v.data_chunk.empty())
 		write_field_string(1, v.data_chunk, s);
 	return s;
 }
 
-void read(::hw::trezor::messages::bytecoin::BytecoinSignGetC0Request &v, iterator s, iterator e) {
+void read(::hw::trezor::messages::shadownote::ShadowNoteSignGetC0Request &v, iterator s, iterator e) {
 	while (s != e) {
 		auto m          = read_varint(&s, e);
 		auto field_type = static_cast<unsigned>(m & 7);
@@ -460,12 +460,12 @@ void read(::hw::trezor::messages::bytecoin::BytecoinSignGetC0Request &v, iterato
 	}
 }
 
-std::string write(const ::hw::trezor::messages::bytecoin::BytecoinSignGetC0Request &v) {
+std::string write(const ::hw::trezor::messages::shadownote::ShadowNoteSignGetC0Request &v) {
 	std::string s;
 	return s;
 }
 
-void read(::hw::trezor::messages::bytecoin::BytecoinSignGetC0Response &v, iterator s, iterator e) {
+void read(::hw::trezor::messages::shadownote::ShadowNoteSignGetC0Response &v, iterator s, iterator e) {
 	while (s != e) {
 		auto m            = read_varint(&s, e);
 		auto field_type   = static_cast<unsigned>(m & 7);
@@ -477,14 +477,14 @@ void read(::hw::trezor::messages::bytecoin::BytecoinSignGetC0Response &v, iterat
 	}
 }
 
-std::string write(const ::hw::trezor::messages::bytecoin::BytecoinSignGetC0Response &v) {
+std::string write(const ::hw::trezor::messages::shadownote::ShadowNoteSignGetC0Response &v) {
 	std::string s;
 	if (!v.c0.empty())
 		write_field_string(1, v.c0, s);
 	return s;
 }
 
-void read(::hw::trezor::messages::bytecoin::BytecoinSignStepBRequest &v, iterator s, iterator e) {
+void read(::hw::trezor::messages::shadownote::ShadowNoteSignStepBRequest &v, iterator s, iterator e) {
 	while (s != e) {
 		auto m            = read_varint(&s, e);
 		auto field_type   = static_cast<unsigned>(m & 7);
@@ -500,7 +500,7 @@ void read(::hw::trezor::messages::bytecoin::BytecoinSignStepBRequest &v, iterato
 	}
 }
 
-std::string write(const ::hw::trezor::messages::bytecoin::BytecoinSignStepBRequest &v) {
+std::string write(const ::hw::trezor::messages::shadownote::ShadowNoteSignStepBRequest &v) {
 	std::string s;
 	if (!v.output_secret_hash_arg.empty())
 		write_field_string(1, v.output_secret_hash_arg, s);
@@ -511,7 +511,7 @@ std::string write(const ::hw::trezor::messages::bytecoin::BytecoinSignStepBReque
 	return s;
 }
 
-void read(::hw::trezor::messages::bytecoin::BytecoinSignStepBResponse &v, iterator s, iterator e) {
+void read(::hw::trezor::messages::shadownote::ShadowNoteSignStepBResponse &v, iterator s, iterator e) {
 	while (s != e) {
 		auto m            = read_varint(&s, e);
 		auto field_type   = static_cast<unsigned>(m & 7);
@@ -529,7 +529,7 @@ void read(::hw::trezor::messages::bytecoin::BytecoinSignStepBResponse &v, iterat
 	}
 }
 
-std::string write(const ::hw::trezor::messages::bytecoin::BytecoinSignStepBResponse &v) {
+std::string write(const ::hw::trezor::messages::shadownote::ShadowNoteSignStepBResponse &v) {
 	std::string s;
 	if (!v.my_rr.empty())
 		write_field_string(1, v.my_rr, s);
@@ -542,7 +542,7 @@ std::string write(const ::hw::trezor::messages::bytecoin::BytecoinSignStepBRespo
 	return s;
 }
 
-void read(::hw::trezor::messages::bytecoin::BytecoinStartProofRequest &v, iterator s, iterator e) {
+void read(::hw::trezor::messages::shadownote::ShadowNoteStartProofRequest &v, iterator s, iterator e) {
 	while (s != e) {
 		auto m            = read_varint(&s, e);
 		auto field_type   = static_cast<unsigned>(m & 7);
@@ -554,7 +554,7 @@ void read(::hw::trezor::messages::bytecoin::BytecoinStartProofRequest &v, iterat
 	}
 }
 
-std::string write(const ::hw::trezor::messages::bytecoin::BytecoinStartProofRequest &v) {
+std::string write(const ::hw::trezor::messages::shadownote::ShadowNoteStartProofRequest &v) {
 	std::string s;
 	if (v.data_size != 0)
 		write_field_varint(1, v.data_size, s);
