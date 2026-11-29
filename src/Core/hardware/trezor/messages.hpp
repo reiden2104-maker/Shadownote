@@ -1,3 +1,5 @@
+#pragma once
+
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -188,30 +190,30 @@ enum MessageType {
 	MessageType_EosTxActionRequest                        = 603,
 	MessageType_EosTxActionAck                            = 604,
 	MessageType_EosSignedTx                               = 605,
-	MessageType_BytecoinEmptyResponse                     = 800,
-	MessageType_BytecoinStartRequest                      = 801,
-	MessageType_BytecoinStartResponse                     = 802,
-	MessageType_BytecoinScanOutputsRequest                = 803,
-	MessageType_BytecoinScanOutputsResponse               = 804,
-	MessageType_BytecoinGenerateKeyimageRequest           = 805,
-	MessageType_BytecoinGenerateKeyimageResponse          = 806,
-	MessageType_BytecoinGenerateOutputSeedRequest         = 807,
-	MessageType_BytecoinGenerateOutputSeedResponse        = 808,
-	MessageType_BytecoinExportViewWalletRequest           = 809,
-	MessageType_BytecoinExportViewWalletResponse          = 810,
-	MessageType_BytecoinSignStartRequest                  = 811,
-	MessageType_BytecoinSignAddInputRequest               = 813,
-	MessageType_BytecoinSignAddOutputRequest              = 815,
-	MessageType_BytecoinSignAddOutputResponse             = 816,
-	MessageType_BytecoinSignAddExtraRequest               = 817,
-	MessageType_BytecoinSignStepARequest                  = 819,
-	MessageType_BytecoinSignStepAResponse                 = 820,
-	MessageType_BytecoinSignStepAMoreDataRequest          = 821,
-	MessageType_BytecoinSignGetC0Request                  = 823,
-	MessageType_BytecoinSignGetC0Response                 = 824,
-	MessageType_BytecoinSignStepBRequest                  = 825,
-	MessageType_BytecoinSignStepBResponse                 = 826,
-	MessageType_BytecoinStartProofRequest                 = 827
+	MessageType_ShadowNoteEmptyResponse                   = 800,
+	MessageType_ShadowNoteStartRequest                    = 801,
+	MessageType_ShadowNoteStartResponse                   = 802,
+	MessageType_ShadowNoteScanOutputsRequest              = 803,
+	MessageType_ShadowNoteScanOutputsResponse             = 804,
+	MessageType_ShadowNoteGenerateKeyimageRequest         = 805,
+	MessageType_ShadowNoteGenerateKeyimageResponse        = 806,
+	MessageType_ShadowNoteGenerateOutputSeedRequest       = 807,
+	MessageType_ShadowNoteGenerateOutputSeedResponse      = 808,
+	MessageType_ShadowNoteExportViewWalletRequest         = 809,
+	MessageType_ShadowNoteExportViewWalletResponse        = 810,
+	MessageType_ShadowNoteSignStartRequest                = 811,
+	MessageType_ShadowNoteSignAddInputRequest             = 813,
+	MessageType_ShadowNoteSignAddOutputRequest            = 815,
+	MessageType_ShadowNoteSignAddOutputResponse           = 816,
+	MessageType_ShadowNoteSignAddExtraRequest             = 817,
+	MessageType_ShadowNoteSignStepARequest                = 819,
+	MessageType_ShadowNoteSignStepAResponse               = 820,
+	MessageType_ShadowNoteSignStepAMoreDataRequest        = 821,
+	MessageType_ShadowNoteSignGetC0Request                = 823,
+	MessageType_ShadowNoteSignGetC0Response               = 824,
+	MessageType_ShadowNoteSignStepBRequest                = 825,
+	MessageType_ShadowNoteSignStepBResponse               = 826,
+	MessageType_ShadowNoteStartProofRequest               = 827
 };
 
 }}}  // namespace hw::trezor::messages
