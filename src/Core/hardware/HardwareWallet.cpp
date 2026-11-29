@@ -1,4 +1,5 @@
 // Copyright (c) 2012-2018, The CryptoNote developers, The Bytecoin developers.
+// Copyright (c) 2026, ShadowNote fork modifications.
 // Licensed under the GNU Lesser General Public License. See LICENSE for details.
 
 #include "HardwareWallet.hpp"
@@ -43,6 +44,7 @@ RingSignatureAmethyst HardwareWallet::generate_ring_signature_amethyst(const Has
     const std::vector<BinaryArray> &output_secret_hash_args, const std::vector<size_t> &address_indexes,
     const std::vector<KeyImage> &images, const std::vector<std::vector<PublicKey>> &pubs,
     const std::vector<size_t> &sec_indexes) {
+	(void)tx_prefix_hash;
 	RingSignatureAmethyst rsa;
 	rsa.pp.resize(output_secret_hash_args.size());
 	rsa.rr.resize(output_secret_hash_args.size());
@@ -83,8 +85,6 @@ RingSignatureAmethyst HardwareWallet::generate_ring_signature_amethyst(const Has
 		sign_step_b(
 		    output_secret_hash_args.at(i), address_indexes.at(i), next_c, &err.at(i), &ers.at(i), &era.at(i), &e_key);
 	}
-	//	if(e_key == Hash{})
-	//		throw std::runtime_error("Hardware protocol violated - empty encryption_key after step B");
 	for (size_t i = 0; i != output_secret_hash_args.size(); ++i) {
 		rsa.rr.at(i).at(sec_indexes.at(i)) = decrypt_scalar(e_key, err.at(i), i, "rr");
 		rsa.rs.at(i)                       = decrypt_scalar(e_key, ers.at(i), i, "rs");
@@ -141,7 +141,6 @@ void HardwareWallet::test_all_methods() {
 	const PublicKey test_address1_v = crypto::hash_to_good_point(test_address1_s.data, sizeof(test_address1_s.data));
 	const PublicKey test_point2     = crypto::hash_to_good_point(test_address1_v.data, sizeof(test_address1_v.data));
 	const PublicKey test_point3     = crypto::hash_to_good_point(test_point2.data, sizeof(test_point2.data));
-	const SecretKey test_scalar2    = crypto::hash_to_scalar(test_point3.data, sizeof(test_point3.data));
 
 	std::cout << "---- scan_outputs" << std::endl;
 	std::cout << scan_outputs({test_point1}).at(0) << std::endl;
@@ -151,7 +150,7 @@ void HardwareWallet::test_all_methods() {
 	Hash result_hash1, result_hash2, result_hash3, result_hash4;
 	PublicKey result_point1, result_point2, result_point3;
 	result_hash1 = generate_output_seed(test_hash1, 0);
-	std::cout << result_point1 << std::endl;
+	std::cout << result_hash1 << std::endl;
 	std::vector<uint8_t> extra{1, 2, 3, 4, 5};
 	const size_t my_address = 0;
 	std::cout << "---- sign_start" << std::endl;
@@ -159,8 +158,6 @@ void HardwareWallet::test_all_methods() {
 	std::cout << "---- sign_add_input" << std::endl;
 	uint8_t result_byte = 0;
 	sign_add_input(1000, {0, 1, 2}, test_scalar1.as_binary_array(), my_address);
-	std::cout << result_point1 << std::endl;
-	std::cout << result_point2 << std::endl;
 	std::cout << "---- sign_add_output" << std::endl;
 	sign_add_output(false, 400, my_address, cn::AccountAddressLegacy::type_tag, test_address1_s, test_address1_v,
 	    &result_point1, &result_point2, &result_byte);
@@ -180,8 +177,7 @@ void HardwareWallet::test_all_methods() {
 	std::cout << result_point1 << std::endl;
 	std::cout << result_point2 << std::endl;
 	std::cout << result_point3 << std::endl;
-	std::cout << "---- sign_step_a" << std::endl;
-	SecretKey result_scalar1, result_scalar2, result_scalar3;
+	std::cout << "---- sign_step_a_more_data" << std::endl;
 	sign_step_a_more_data(test_point1.as_binary_array() | test_point2.as_binary_array());
 	std::cout << "---- sign_get_c0" << std::endl;
 	std::cout << sign_get_c0() << std::endl;
@@ -193,13 +189,10 @@ void HardwareWallet::test_all_methods() {
 	std::cout << result_hash3 << std::endl;
 	std::cout << result_hash4 << std::endl;
 
-	// repeat first steps to check output generation to unlinkable address
 	std::cout << "---- sign_start" << std::endl;
 	sign_start(4, 0, 1, 2, extra.size());
 	std::cout << "---- sign_add_input" << std::endl;
 	sign_add_input(1000, {0, 1, 2}, test_scalar1.as_binary_array(), my_address);
-	std::cout << result_point1 << std::endl;
-	std::cout << result_point2 << std::endl;
 	std::cout << "---- sign_add_output" << std::endl;
 	sign_add_output(false, 400, my_address, cn::AccountAddressAmethyst::type_tag, test_address1_s, test_address1_v,
 	    &result_point1, &result_point2, &result_byte);
@@ -207,14 +200,13 @@ void HardwareWallet::test_all_methods() {
 	std::cout << result_point2 << std::endl;
 	std::cout << int(result_byte) << std::endl;
 
-	Signature result_sig0;
-	//	std::cout << "---- generate_sendproof" << std::endl;
-	//	generate_sendproof(test_hash1, 1, test_hash1, test_hash1, "mega address", 5, &result_sig0);
+	Signature result_sig0{};
+	SecretKey out_sk1{}, out_sk2{};
 	std::cout << result_sig0.c << result_sig0.r << std::endl;
 	std::cout << "---- export_view_only" << std::endl;
-	export_view_only(&result_scalar1, &result_scalar2, &result_hash1, &result_sig0);
-	std::cout << result_scalar1 << std::endl;
-	std::cout << result_scalar2 << std::endl;
+	export_view_only(&out_sk1, &out_sk2, &result_hash1, &result_sig0);
+	std::cout << out_sk1 << std::endl;
+	std::cout << out_sk2 << std::endl;
 	std::cout << result_hash1 << std::endl;
 	std::cout << result_sig0.c << result_sig0.r << std::endl;
 	std::cout << "---- tests finished" << std::endl;
