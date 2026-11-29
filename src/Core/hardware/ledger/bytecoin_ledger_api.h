@@ -1,31 +1,19 @@
 /*******************************************************************************
-*   Bytecoin Wallet for Ledger Nano S
-*   (c) 2018 - 2019 The Bytecoin developers
-*
-*  Licensed under the Apache License, Version 2.0 (the "License");
-*  you may not use this file except in compliance with the License.
-*  You may obtain a copy of the License at
-*
-*      http://www.apache.org/licenses/LICENSE-2.0
-*
-*  Unless required by applicable law or agreed to in writing, software
-*  distributed under the License is distributed on an "AS IS" BASIS,
-*  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-*  See the License for the specific language governing permissions and
-*  limitations under the License.
+*   ShadowNote Wallet APDU Interface
+*   Derived from Bytecoin Ledger Nano S API (Apache License, Version 2.0)
 ********************************************************************************/
 
-#ifndef BYTECOIN_API_H
-#define BYTECOIN_API_H
+#ifndef SHADOWNOTE_API_H
+#define SHADOWNOTE_API_H
 
-#define BYTECOIN_CLA 0x00
+#define SHADOWNOTE_CLA 0x00
 
 #define INS_NONE  0x00
 #define INS_RESET 0x02
 
-#define BYTECOIN_MAX_OUTPUT_INDEXES 16
-#define BYTECOIN_MAX_BUFFER_SIZE    128
-#define BYTECOIN_MAX_SCAN_OUTPUTS   7
+#define SHADOWNOTE_MAX_OUTPUT_INDEXES 16
+#define SHADOWNOTE_MAX_BUFFER_SIZE    128
+#define SHADOWNOTE_MAX_SCAN_OUTPUTS   7
 
 // INS must be even and cannot start with 9 or 6
 #define INS_GET_WALLET_KEYS           0x30
@@ -49,7 +37,6 @@
 
 #define INS_GET_RESPONSE              0xc0
 
-
 #define SW_SECURITY_STATUS_NOT_SATISFIED  0x6982
 #define SW_CLA_NOT_SUPPORTED              0x6E00
 #define SW_INS_NOT_SUPPORTED              0x6D00
@@ -65,4 +52,4 @@
 
 #define SW_SOMETHING_WRONG                0x6F42
 
-#endif // BYTECOIN_API_H
+#endif // SHADOWNOTE_API_H
