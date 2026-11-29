@@ -1,4 +1,7 @@
+#pragma once
+
 #include <cstdint>
+#include <cstring>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -83,7 +86,7 @@ template<class T>
 inline T read_fixed(iterator *s, iterator e) {
 	auto p = skip(s, e, sizeof(T));
 	T val;
-	memcpy(&val, &*p, sizeof(T));
+	std::memcpy(&val, &*p, sizeof(T));
 	return val;
 }
 
@@ -92,7 +95,7 @@ inline void skip_by_type(unsigned field_type, iterator *s, iterator e) {
 	case 0:
 		read_varint(s, e);
 		break;
-	case 1:  // 64-bit fixed
+	case 1:
 		skip(s, e, 8);
 		break;
 	case 2: {
@@ -100,14 +103,14 @@ inline void skip_by_type(unsigned field_type, iterator *s, iterator e) {
 		skip(s, e, len);
 		break;
 	}
-	case 3:  // start group
-	case 4:  // end group
+	case 3:
+	case 4:
 		throw std::runtime_error("groups are not supported");
 	case 5:
 		skip(s, e, 4);
 		break;
 	default:
-		break;
+		throw std::runtime_error("unknown protobuf wire type");
 	}
 }
 
@@ -170,7 +173,7 @@ void read_packed_fixed(std::vector<T> &v, iterator *s, iterator e) {
 		throw std::runtime_error("packed fixed field has uneven size");
 	auto count = len / sizeof(T);
 	v.resize(v.size() + count);
-	memcpy(v.data() + v.size() - count, &*p, len);
+	std::memcpy(v.data() + v.size() - count, &*p, len);
 }
 
 }  // namespace protobuf
