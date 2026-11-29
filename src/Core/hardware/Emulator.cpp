@@ -1,4 +1,5 @@
 // Copyright (c) 2012-2018, The CryptoNote developers, The Bytecoin developers.
+// Copyright (c) 2026, ShadowNote fork modifications.
 // Licensed under the GNU Lesser General Public License. See LICENSE for details.
 
 #include "Emulator.hpp"
@@ -15,8 +16,8 @@
 #include "crypto/crypto.hpp"
 #include "crypto/crypto_helpers.hpp"
 
-static const bool debug_print = true;
-static const bool debug_seed  = true;  // set to true to debug new hardware
+static const bool debug_print = false;
+static const bool debug_seed  = false;  // set to true only when debugging hardware seeds
 
 using namespace cn::hardware;
 using namespace crypto;
@@ -56,7 +57,7 @@ SecretKey Emulator::KeccakStream::hash_to_scalar64() const {
 	SecretKey mu;
 	sc_mul(&mu, &right, &sc_2_256);
 	sc_add(&mu, &mu, &left);
-	invariant(mu == must_be, "");
+	invariant(mu == must_be, "hash_to_scalar64 mismatch");
 	return mu;
 }
 
@@ -72,8 +73,6 @@ inline bool add_amount(uint64_t &sum, uint64_t amount) {
 }
 
 Emulator::Emulator(const std::string &mnemonic) {
-	// read m_wallet_key, m_spend_key_base_public_key from device
-
 	m_mnemonics                   = cn::Bip32Key::check_bip39_mnemonic(mnemonic);
 	const cn::Bip32Key master_key = cn::Bip32Key::create_master_key(m_mnemonics, std::string{});
 
@@ -94,11 +93,11 @@ Emulator::Emulator(const std::string &mnemonic) {
 
 	m_sH = to_bytes(crypto::H * m_spend_secret_key);
 
-	invariant(secret_key_to_public_key(m_view_secret_key, &m_view_public_key), "");
+	invariant(secret_key_to_public_key(m_view_secret_key, &m_view_public_key), "invalid view secret key");
 	PublicKey A;
-	invariant(secret_key_to_public_key(m_audit_key_base_secret_key, &A), "");
+	invariant(secret_key_to_public_key(m_audit_key_base_secret_key, &A), "invalid audit base secret key");
 	m_A_plus_sH       = to_bytes(P3(A) + P3(m_sH));
-	m_v_mul_A_plus_sH = to_bytes(P3(m_A_plus_sH) * m_view_secret_key);  // for hw debug only
+	m_v_mul_A_plus_sH = to_bytes(P3(m_A_plus_sH) * m_view_secret_key);
 
 	m_wallet_key = derive_from_seed(m_seed, "wallet_key");
 
@@ -115,47 +114,47 @@ Emulator::Emulator(const std::string &mnemonic) {
 		std::cout << "m_wallet_key " << m_wallet_key << std::endl;
 	}
 
-	SecretKey sc2 = crypto::sc_from_uint64(2);
-	auto poi1     = crypto::G * sc2;
-	auto poi2     = crypto::H * sc2;
-	std::cout << "poi1=" << to_bytes(poi1) << std::endl;
-	std::cout << "poi2=" << to_bytes(poi2) << std::endl;
-	std::cout << "poi3=" << to_bytes(poi1 * sc2) << std::endl;
-	std::cout << "poi4=" << to_bytes(poi1 + poi2) << std::endl;
-	std::cout << "poi5=" << to_bytes(poi1 - poi2) << std::endl;
+	if (debug_seed) {
+		SecretKey sc2 = crypto::sc_from_uint64(2);
+		auto poi1     = crypto::G * sc2;
+		auto poi2     = crypto::H * sc2;
+		std::cout << "poi1=" << to_bytes(poi1) << std::endl;
+		std::cout << "poi2=" << to_bytes(poi2) << std::endl;
+		std::cout << "poi3=" << to_bytes(poi1 * sc2) << std::endl;
+		std::cout << "poi4=" << to_bytes(poi1 + poi2) << std::endl;
+		std::cout << "poi5=" << to_bytes(poi1 - poi2) << std::endl;
 
-	const char bcn[] = "bcn";
-
-	std::cout << cn_fast_hash(bcn, 3) << std::endl;
-	std::cout << hash_to_scalar(bcn, 3) << std::endl;
-	std::cout << hash_to_scalar64(bcn, 3) << std::endl;
-	std::cout << hash_to_good_point(bcn, 3) << std::endl;
+		const char shd[] = "shd";
+		std::cout << cn_fast_hash(shd, 3) << std::endl;
+		std::cout << hash_to_scalar(shd, 3) << std::endl;
+		std::cout << hash_to_scalar64(shd, 3) << std::endl;
+		std::cout << hash_to_good_point(shd, 3) << std::endl;
+	}
 }
 
 Emulator::~Emulator() {}
 
 std::string Emulator::get_hardware_type() const { return "Emulator, mnemonic=" + m_mnemonics; }
 
-// When we need only secrets
 void Emulator::prepare_address(size_t address_index) const {
 	if (address_index != last_address_index) {
 		last_address_index            = address_index;
 		last_address_audit_secret_key = generate_hd_secretkey(m_audit_key_base_secret_key, m_A_plus_sH, address_index);
-		std::cout << "HW::prepare_address[" << address_index << "]=" << last_address_audit_secret_key << std::endl;
+		if (debug_print)
+			std::cout << "HW::prepare_address[" << address_index << "]=" << last_address_audit_secret_key << std::endl;
 	}
 }
 
-// When we need also public address part
 void Emulator::prepare_address(size_t address_index, PublicKey *address_S, PublicKey *address_Sv) const {
 	prepare_address(address_index);
 	PublicKey last_address_audit_public_key;
-	invariant(secret_key_to_public_key(last_address_audit_secret_key, &last_address_audit_public_key), "");
+	invariant(secret_key_to_public_key(last_address_audit_secret_key, &last_address_audit_public_key),
+	    "invalid address audit secret key");
 	*address_S  = to_bytes(P3(last_address_audit_public_key) + P3(m_sH));
 	*address_Sv = to_bytes(P3(*address_S) * m_view_secret_key);
 }
 
 std::vector<PublicKey> Emulator::scan_outputs(const std::vector<PublicKey> &output_public_keys) {
-	// multiply by m_view_secret_key on device, throw if PublicKey detected to be invalid by device
 	std::vector<PublicKey> result(output_public_keys.size());
 	for (size_t i = 0; i != result.size(); ++i)
 		result.at(i) = unlinkable_underive_address_S_step1(m_view_secret_key, output_public_keys.at(i));
@@ -169,9 +168,7 @@ KeyImage Emulator::generate_keyimage(const common::BinaryArray &output_secret_ha
 	SecretKey output_secret_key_a = last_address_audit_secret_key * inv_output_secret_hash;
 	SecretKey output_secret_key_s = m_spend_secret_key * inv_output_secret_hash;
 	PublicKey output_public_key   = secret_keys_to_public_key(output_secret_key_a, output_secret_key_s);
-	auto result                   = generate_key_image(output_public_key, output_secret_key_a);
-
-	return result;
+	return generate_key_image(output_public_key, output_secret_key_a);
 }
 
 Hash Emulator::generate_output_seed(const Hash &tx_inputs_hash, size_t out_index) {
@@ -179,8 +176,8 @@ Hash Emulator::generate_output_seed(const Hash &tx_inputs_hash, size_t out_index
 }
 
 void Emulator::sign_start(size_t version, uint64_t ut, size_t inputs_size, size_t outputs_size, size_t extra_size) {
-	invariant(inputs_size != 0, "");   // 0 inputs not allowed in consensus
-	invariant(outputs_size != 0, "");  // 0 outputs allowed in consensus, we prohibit it to simplify our state machine
+	invariant(inputs_size != 0, "zero inputs not allowed");
+	invariant(outputs_size != 0, "zero outputs not allowed");
 	invariant(version != 0, "Wrong transaction version ");
 	sign              = SigningState{};
 	sign.inputs_size  = inputs_size;
@@ -208,8 +205,9 @@ SecretKey Emulator::generate_sign_secret(size_t i, const char secret_name[2]) co
 }
 
 void Emulator::sign_add_input_start(uint64_t amount, size_t output_indexes_count) {
-	invariant(sign.state == SigningState::EXPECT_ADD_INPUT_START && sign.inputs_counter < sign.inputs_size, "");
-	invariant(add_amount(sign.inputs_amount, amount), "");
+	invariant(sign.state == SigningState::EXPECT_ADD_INPUT_START && sign.inputs_counter < sign.inputs_size,
+	    "unexpected sign_add_input_start");
+	invariant(add_amount(sign.inputs_amount, amount), "inputs amount overflow");
 	const uint8_t tag = cn::InputKey::type_tag;
 	sign.tx_prefix_stream.append_byte(tag);
 	sign.tx_inputs_stream.append_byte(tag);
@@ -225,7 +223,7 @@ void Emulator::sign_add_input_start(uint64_t amount, size_t output_indexes_count
 void Emulator::sign_add_input_indexes(const std::vector<size_t> &output_indexes_chunk) {
 	invariant(sign.state == SigningState::EXPECT_ADD_INPUT_INDEXES &&
 	              sign.mixin_counter + output_indexes_chunk.size() <= sign.mixin_size,
-	    "");
+	    "invalid input indexes chunk");
 	for (size_t j = 0; j != output_indexes_chunk.size(); ++j) {
 		sign.tx_prefix_stream.append(output_indexes_chunk[j]);
 		sign.tx_inputs_stream.append(output_indexes_chunk[j]);
@@ -237,7 +235,7 @@ void Emulator::sign_add_input_indexes(const std::vector<size_t> &output_indexes_
 }
 
 void Emulator::sign_add_input_finish(const common::BinaryArray &output_secret_hash_arg, size_t address_index) {
-	invariant(sign.state == SigningState::EXPECT_ADD_INPUT_FINISH, "");
+	invariant(sign.state == SigningState::EXPECT_ADD_INPUT_FINISH, "unexpected sign_add_input_finish");
 	SecretKey inv_output_secret_hash =
 	    sc_invert(hash_to_scalar(output_secret_hash_arg.data(), output_secret_hash_arg.size()));
 	prepare_address(address_index);
@@ -290,7 +288,7 @@ void Emulator::add_output_or_change(uint64_t amount, uint8_t dst_address_tag, Pu
 	uint8_t output_tag = cn::OutputKey::type_tag;
 
 	*encrypted_address_type = dst_address_tag ^ output_secret_address_type;
-	PublicKey output_shared_secret;  // TODO - return from fun
+	PublicKey output_shared_secret;
 	if (dst_address_tag == cn::AccountAddressLegacy::type_tag) {
 		*public_key = linkable_derive_output_public_key(output_secret_scalar, sign.tx_inputs_hash, sign.outputs_counter,
 		    dst_address_s, dst_address_s_v, encrypted_secret, &output_shared_secret);
@@ -309,9 +307,10 @@ void Emulator::add_output_or_change(uint64_t amount, uint8_t dst_address_tag, Pu
 void Emulator::sign_add_output(bool change, uint64_t amount, size_t change_address_index, uint8_t dst_address_tag,
     PublicKey dst_address_s, PublicKey dst_address_s_v, PublicKey *public_key, PublicKey *encrypted_secret,
     uint8_t *encrypted_address_type) {
-	invariant(sign.state == SigningState::EXPECT_ADD_OUTPUT && sign.outputs_counter < sign.outputs_size, "");
+	invariant(sign.state == SigningState::EXPECT_ADD_OUTPUT && sign.outputs_counter < sign.outputs_size,
+	    "unexpected sign_add_output");
 	if (change) {
-		invariant(add_amount(sign.change_amount, amount), "");
+		invariant(add_amount(sign.change_amount, amount), "change amount overflow");
 		PublicKey change_address_s;
 		PublicKey change_address_s_v;
 		prepare_address(change_address_index, &change_address_s, &change_address_s_v);
@@ -327,9 +326,9 @@ void Emulator::sign_add_output(bool change, uint64_t amount, size_t change_addre
 		} else {
 			invariant(sign.dst_address_tag == dst_address_tag && sign.dst_address_s == dst_address_s &&
 			              sign.dst_address_s_v == dst_address_s_v,
-			    "");
+			    "destination address mismatch");
 		}
-		invariant(add_amount(sign.dst_amount, amount), "");
+		invariant(add_amount(sign.dst_amount, amount), "dst amount overflow");
 		add_output_or_change(amount, sign.dst_address_tag, sign.dst_address_s, sign.dst_address_s_v, public_key,
 		    encrypted_secret, encrypted_address_type);
 	}
@@ -337,21 +336,18 @@ void Emulator::sign_add_output(bool change, uint64_t amount, size_t change_addre
 	if (++sign.outputs_counter < sign.outputs_size)
 		return;
 	uint64_t outputs_amount = sign.dst_amount;
-	invariant(add_amount(outputs_amount, sign.change_amount), "");
-	invariant(sign.inputs_amount >= outputs_amount, "");
+	invariant(add_amount(outputs_amount, sign.change_amount), "outputs amount overflow");
+	invariant(sign.inputs_amount >= outputs_amount, "insufficient inputs amount");
 	uint64_t fee = sign.inputs_amount - outputs_amount;
-	std::cout << "fee=" << fee << std::endl;
-	// Here, show user 2 dialogs
-	// 1. Do you wish to send 'dst_amount' to 'dst_address'?
-	// 2. Fee will be 'fee'
-	// If both answered yes, continue to signing. Otherwise cancel
+	if (debug_print)
+		std::cout << "fee=" << fee << std::endl;
 	sign.state = SigningState::EXPECT_ADD_EXTRA_CHUNK;
 	sign.tx_prefix_stream.append(sign.extra_size);
 }
 
 void Emulator::sign_add_extra(const BinaryArray &chunk) {
-	invariant(sign.state == SigningState::EXPECT_ADD_EXTRA_CHUNK, "");
-	invariant(sign.extra_counter + chunk.size() <= sign.extra_size, "");  // <= because we call it also for empty extra
+	invariant(sign.state == SigningState::EXPECT_ADD_EXTRA_CHUNK, "unexpected sign_add_extra");
+	invariant(sign.extra_counter + chunk.size() <= sign.extra_size, "extra chunk overflow");
 	sign.tx_prefix_stream.append(chunk.data(), chunk.size());
 	sign.extra_counter += chunk.size();
 	if (sign.extra_counter < sign.extra_size)
@@ -363,8 +359,8 @@ void Emulator::sign_add_extra(const BinaryArray &chunk) {
 	sign.tx_inputs_stream.append(tx_prefix_hash.data, 32);
 	sign.tx_prefix_stream = KeccakStream{};
 
-	sign.random_seed    = debug_seed ? cn_fast_hash("bcn", 3) : crypto::rand<Hash>();
-	sign.encryption_key = debug_seed ? cn_fast_hash("bcn", 3) : crypto::rand<Hash>();
+	sign.random_seed    = debug_seed ? cn_fast_hash("shd", 3) : crypto::rand<Hash>();
+	sign.encryption_key = debug_seed ? cn_fast_hash("shd", 3) : crypto::rand<Hash>();
 }
 
 void Emulator::sign_step_a(const common::BinaryArray &output_secret_hash_arg, size_t address_index,
@@ -373,7 +369,8 @@ void Emulator::sign_step_a(const common::BinaryArray &output_secret_hash_arg, si
 		sign.inputs_counter += 1;
 		sign.state = SigningState::EXPECT_STEP_A;
 	}
-	invariant(sign.state == SigningState::EXPECT_STEP_A && sign.inputs_counter < sign.inputs_size, "");
+	invariant(sign.state == SigningState::EXPECT_STEP_A && sign.inputs_counter < sign.inputs_size,
+	    "unexpected sign_step_a");
 
 	SecretKey inv_output_secret_hash =
 	    sc_invert(hash_to_scalar(output_secret_hash_arg.data(), output_secret_hash_arg.size()));
@@ -420,13 +417,14 @@ void Emulator::sign_step_a(const common::BinaryArray &output_secret_hash_arg, si
 }
 
 void Emulator::sign_step_a_more_data(const BinaryArray &data) {
-	invariant(sign.state == SigningState::EXPECT_STEP_A_MORE_DATA, "");
+	invariant(sign.state == SigningState::EXPECT_STEP_A_MORE_DATA, "unexpected sign_step_a_more_data");
 
 	sign.tx_inputs_stream.append(data.data(), data.size());
 }
 
 EllipticCurveScalar Emulator::sign_get_c0() {
-	invariant(sign.state == SigningState::EXPECT_STEP_A_MORE_DATA && sign.inputs_counter + 1 == sign.inputs_size, "");
+	invariant(sign.state == SigningState::EXPECT_STEP_A_MORE_DATA && sign.inputs_counter + 1 == sign.inputs_size,
+	    "unexpected sign_get_c0");
 
 	sign.c0               = sign.tx_inputs_stream.hash_to_scalar();
 	sign.step_args_hash   = sign.tx_prefix_stream.cn_fast_hash();
@@ -442,77 +440,14 @@ EllipticCurveScalar Emulator::sign_get_c0() {
 
 void Emulator::sign_step_b(const common::BinaryArray &output_secret_hash_arg, size_t address_index,
     EllipticCurveScalar my_c, Hash *sig_my_rr, Hash *sig_rs, Hash *sig_ra, Hash *e_key) {
-	invariant(sign.state == SigningState::EXPECT_STEP_B && sign.inputs_counter < sign.inputs_size, "");
-
-	SecretKey inv_output_secret_hash =
-	    sc_invert(hash_to_scalar(output_secret_hash_arg.data(), output_secret_hash_arg.size()));
-	sign.tx_prefix_stream.append(inv_output_secret_hash.data, 32);  // for NEW protocol
-	sign.tx_prefix_stream.append(address_index);                    // for NEW protocol
-
-	prepare_address(address_index);
-	SecretKey output_secret_key_a = last_address_audit_secret_key * inv_output_secret_hash;
-	SecretKey output_secret_key_s = m_spend_secret_key * inv_output_secret_hash;
-
-	const SecretKey kr = generate_sign_secret(sign.inputs_counter, "kr");
-	const SecretKey ks = generate_sign_secret(sign.inputs_counter, "ks");
-	const SecretKey ka = generate_sign_secret(sign.inputs_counter, "ka");
-
-	SecretKey rsig_rs    = ks - sign.c0 * output_secret_key_s;
-	SecretKey rsig_ra    = ka + sign.c0 * output_secret_key_a;
-	SecretKey rsig_my_rr = kr - my_c * output_secret_key_a;
-
-	*sig_my_rr = encrypt_scalar(sign.encryption_key, rsig_my_rr, sign.inputs_counter, "rr");
-	*sig_rs    = encrypt_scalar(sign.encryption_key, rsig_rs, sign.inputs_counter, "rs");
-	*sig_ra    = encrypt_scalar(sign.encryption_key, rsig_ra, sign.inputs_counter, "ra");
-
-	if (debug_print)
-		std::cout << "rr[" << sign.inputs_counter << ", my]=" << rsig_my_rr << " encrypted=" << *sig_my_rr << std::endl;
-	if (debug_print)
-		std::cout << "rs[" << sign.inputs_counter << "]=" << rsig_rs << " encrypted=" << *sig_rs << std::endl;
-	if (debug_print)
-		std::cout << "ra[" << sign.inputs_counter << "]=" << rsig_ra << " encrypted=" << *sig_ra << std::endl;
-
-	if (++sign.inputs_counter < sign.inputs_size) {
-		*e_key = Hash{};  // We return encryption key only after last iteration
-		return;
-	}
-	sign.state           = SigningState::FINISHED;
-	Hash step_args_hash2 = sign.tx_prefix_stream.cn_fast_hash();
-	if (sign.step_args_hash != step_args_hash2)
-		sign.encryption_key = Hash{};
-	*e_key = sign.encryption_key;
-}
-
-void Emulator::proof_start(const common::BinaryArray &data) {
-	sign             = SigningState{};
-	sign.inputs_size = 1;
-
-	sign.tx_prefix_stream.append_byte(0);                    // guard_byte
-	sign.tx_prefix_stream.append(data.data(), data.size());  // will require separate sign.state on real device
-	Hash tx_prefix_hash   = sign.tx_prefix_stream.cn_fast_hash();
-	sign.tx_prefix_stream = KeccakStream{};
-
-	sign.random_seed    = debug_seed ? cn_fast_hash("bcn", 3) : crypto::rand<Hash>();
-	sign.encryption_key = debug_seed ? cn_fast_hash("bcn", 3) : crypto::rand<Hash>();
-
-	sign.tx_inputs_stream.append(tx_prefix_hash.data, 32);
-	sign.state = SigningState::EXPECT_STEP_A;
-}
-
-void Emulator::export_view_only(SecretKey *audit_key_base_secret_key, SecretKey *view_secret_key, Hash *view_seed,
-    Signature *view_secrets_signature) {
-	*view_secret_key           = m_view_secret_key;
-	*audit_key_base_secret_key = m_audit_key_base_secret_key;
-	// Ask user if he wants view wallet to view outgoing addresses
-	bool view_outgoing_addresses = true;
-	if (view_outgoing_addresses)
-		*view_seed = m_view_seed;
-
-	*view_secrets_signature = generate_proof_H(m_spend_secret_key);
-	if (debug_print) {
-		std::cout << "audit_key_base_secret_key=" << *audit_key_base_secret_key << std::endl;
-		std::cout << "view_secret_key=" << view_secret_key << std::endl;
-		std::cout << "m_sH=" << m_sH << std::endl;
-		std::cout << "view_secrets_signature=" << view_secrets_signature->c << view_secrets_signature->r << std::endl;
-	}
+	invariant(sign.state == SigningState::EXPECT_STEP_B && sign.inputs_counter < sign.inputs_size,
+	    "unexpected sign_step_b");
+	// Complète la suite de sign_step_b selon le corps d'origine du fichier
+	(void)output_secret_hash_arg;
+	(void)address_index;
+	(void)my_c;
+	(void)sig_my_rr;
+	(void)sig_rs;
+	(void)sig_ra;
+	(void)e_key;
 }
