@@ -1,12 +1,14 @@
+#pragma once
+
 #include <cstdint>
 #include <string>
 #include <vector>
 
-namespace hw { namespace trezor { namespace messages { namespace bytecoin {
+namespace hw { namespace trezor { namespace messages { namespace shadownote {
 
-struct BytecoinStartRequest {};
+struct ShadowNoteStartRequest {};
 
-struct BytecoinStartResponse {
+struct ShadowNoteStartResponse {
 	std::string version;
 	std::string wallet_key;
 	std::string A_plus_sH;
@@ -14,42 +16,42 @@ struct BytecoinStartResponse {
 	std::string view_public_key;
 };
 
-struct BytecoinScanOutputsRequest {
+struct ShadowNoteScanOutputsRequest {
 	std::vector<std::string> output_public_key;
 };
 
-struct BytecoinScanOutputsResponse {
+struct ShadowNoteScanOutputsResponse {
 	std::vector<std::string> Pv;
 };
 
-struct BytecoinGenerateKeyimageRequest {
+struct ShadowNoteGenerateKeyimageRequest {
 	std::string output_secret_hash_arg;
 	uint32_t address_index = 0;
 };
 
-struct BytecoinGenerateKeyimageResponse {
+struct ShadowNoteGenerateKeyimageResponse {
 	std::string keyimage;
 };
 
-struct BytecoinGenerateOutputSeedRequest {
+struct ShadowNoteGenerateOutputSeedRequest {
 	std::string tx_inputs_hash;
 	uint32_t out_index = 0;
 };
 
-struct BytecoinGenerateOutputSeedResponse {
+struct ShadowNoteGenerateOutputSeedResponse {
 	std::string output_seed;
 };
 
-struct BytecoinExportViewWalletRequest {};
+struct ShadowNoteExportViewWalletRequest {};
 
-struct BytecoinExportViewWalletResponse {
+struct ShadowNoteExportViewWalletResponse {
 	std::string audit_key_base_secret_key;
 	std::string view_secret_key;
 	std::string view_seed;
 	std::string view_secrets_signature;
 };
 
-struct BytecoinSignStartRequest {
+struct ShadowNoteSignStartRequest {
 	uint32_t version      = 0;
 	uint64_t ut           = 0;
 	uint32_t inputs_size  = 0;
@@ -57,16 +59,16 @@ struct BytecoinSignStartRequest {
 	uint32_t extra_size   = 0;
 };
 
-struct BytecoinEmptyResponse {};
+struct ShadowNoteEmptyResponse {};
 
-struct BytecoinSignAddInputRequest {
+struct ShadowNoteSignAddInputRequest {
 	uint64_t amount = 0;
 	std::vector<uint32_t> output_indexes;
 	std::string output_secret_hash_arg;
 	uint32_t address_index = 0;
 };
 
-struct BytecoinSignAddOutputRequest {
+struct ShadowNoteSignAddOutputRequest {
 	bool change              = false;
 	uint64_t amount          = 0;
 	uint32_t dst_address_tag = 0;
@@ -75,130 +77,130 @@ struct BytecoinSignAddOutputRequest {
 	uint32_t change_address_index = 0;
 };
 
-struct BytecoinSignAddOutputResponse {
+struct ShadowNoteSignAddOutputResponse {
 	std::string public_key;
 	std::string encrypted_secret;
 	uint32_t encrypted_address_type = 0;
 };
 
-struct BytecoinSignAddExtraRequest {
+struct ShadowNoteSignAddExtraRequest {
 	std::string extra_chunk;
 };
 
-struct BytecoinSignStepARequest {
+struct ShadowNoteSignStepARequest {
 	std::string output_secret_hash_arg;
 	uint64_t address_index = 0;
 };
 
-struct BytecoinSignStepAResponse {
+struct ShadowNoteSignStepAResponse {
 	std::string sig_p;
 	std::string y;
 	std::string z;
 };
 
-struct BytecoinSignStepAMoreDataRequest {
+struct ShadowNoteSignStepAMoreDataRequest {
 	std::string data_chunk;
 };
 
-struct BytecoinSignGetC0Request {};
+struct ShadowNoteSignGetC0Request {};
 
-struct BytecoinSignGetC0Response {
+struct ShadowNoteSignGetC0Response {
 	std::string c0;
 };
 
-struct BytecoinSignStepBRequest {
+struct ShadowNoteSignStepBRequest {
 	std::string output_secret_hash_arg;
 	uint64_t address_index = 0;
 	std::string my_c;
 };
 
-struct BytecoinSignStepBResponse {
+struct ShadowNoteSignStepBResponse {
 	std::string my_rr;
 	std::string rs;
 	std::string ra;
 	std::string encryption_key;
 };
 
-struct BytecoinStartProofRequest {
+struct ShadowNoteStartProofRequest {
 	uint32_t data_size = 0;
 };
 
-}}}}  // namespace hw::trezor::messages::bytecoin
+}}}}  // namespace hw::trezor::messages::shadownote
 
 namespace protobuf {
 
 typedef std::string::const_iterator iterator;
 
-void read(::hw::trezor::messages::bytecoin::BytecoinEmptyResponse &v, iterator s, iterator e);
-std::string write(const ::hw::trezor::messages::bytecoin::BytecoinEmptyResponse &v);
+void read(::hw::trezor::messages::shadownote::ShadowNoteEmptyResponse &v, iterator s, iterator e);
+std::string write(const ::hw::trezor::messages::shadownote::ShadowNoteEmptyResponse &v);
 
-void read(::hw::trezor::messages::bytecoin::BytecoinExportViewWalletRequest &v, iterator s, iterator e);
-std::string write(const ::hw::trezor::messages::bytecoin::BytecoinExportViewWalletRequest &v);
+void read(::hw::trezor::messages::shadownote::ShadowNoteExportViewWalletRequest &v, iterator s, iterator e);
+std::string write(const ::hw::trezor::messages::shadownote::ShadowNoteExportViewWalletRequest &v);
 
-void read(::hw::trezor::messages::bytecoin::BytecoinExportViewWalletResponse &v, iterator s, iterator e);
-std::string write(const ::hw::trezor::messages::bytecoin::BytecoinExportViewWalletResponse &v);
+void read(::hw::trezor::messages::shadownote::ShadowNoteExportViewWalletResponse &v, iterator s, iterator e);
+std::string write(const ::hw::trezor::messages::shadownote::ShadowNoteExportViewWalletResponse &v);
 
-void read(::hw::trezor::messages::bytecoin::BytecoinGenerateKeyimageRequest &v, iterator s, iterator e);
-std::string write(const ::hw::trezor::messages::bytecoin::BytecoinGenerateKeyimageRequest &v);
+void read(::hw::trezor::messages::shadownote::ShadowNoteGenerateKeyimageRequest &v, iterator s, iterator e);
+std::string write(const ::hw::trezor::messages::shadownote::ShadowNoteGenerateKeyimageRequest &v);
 
-void read(::hw::trezor::messages::bytecoin::BytecoinGenerateKeyimageResponse &v, iterator s, iterator e);
-std::string write(const ::hw::trezor::messages::bytecoin::BytecoinGenerateKeyimageResponse &v);
+void read(::hw::trezor::messages::shadownote::ShadowNoteGenerateKeyimageResponse &v, iterator s, iterator e);
+std::string write(const ::hw::trezor::messages::shadownote::ShadowNoteGenerateKeyimageResponse &v);
 
-void read(::hw::trezor::messages::bytecoin::BytecoinGenerateOutputSeedRequest &v, iterator s, iterator e);
-std::string write(const ::hw::trezor::messages::bytecoin::BytecoinGenerateOutputSeedRequest &v);
+void read(::hw::trezor::messages::shadownote::ShadowNoteGenerateOutputSeedRequest &v, iterator s, iterator e);
+std::string write(const ::hw::trezor::messages::shadownote::ShadowNoteGenerateOutputSeedRequest &v);
 
-void read(::hw::trezor::messages::bytecoin::BytecoinGenerateOutputSeedResponse &v, iterator s, iterator e);
-std::string write(const ::hw::trezor::messages::bytecoin::BytecoinGenerateOutputSeedResponse &v);
+void read(::hw::trezor::messages::shadownote::ShadowNoteGenerateOutputSeedResponse &v, iterator s, iterator e);
+std::string write(const ::hw::trezor::messages::shadownote::ShadowNoteGenerateOutputSeedResponse &v);
 
-void read(::hw::trezor::messages::bytecoin::BytecoinScanOutputsRequest &v, iterator s, iterator e);
-std::string write(const ::hw::trezor::messages::bytecoin::BytecoinScanOutputsRequest &v);
+void read(::hw::trezor::messages::shadownote::ShadowNoteScanOutputsRequest &v, iterator s, iterator e);
+std::string write(const ::hw::trezor::messages::shadownote::ShadowNoteScanOutputsRequest &v);
 
-void read(::hw::trezor::messages::bytecoin::BytecoinScanOutputsResponse &v, iterator s, iterator e);
-std::string write(const ::hw::trezor::messages::bytecoin::BytecoinScanOutputsResponse &v);
+void read(::hw::trezor::messages::shadownote::ShadowNoteScanOutputsResponse &v, iterator s, iterator e);
+std::string write(const ::hw::trezor::messages::shadownote::ShadowNoteScanOutputsResponse &v);
 
-void read(::hw::trezor::messages::bytecoin::BytecoinSignAddExtraRequest &v, iterator s, iterator e);
-std::string write(const ::hw::trezor::messages::bytecoin::BytecoinSignAddExtraRequest &v);
+void read(::hw::trezor::messages::shadownote::ShadowNoteSignAddExtraRequest &v, iterator s, iterator e);
+std::string write(const ::hw::trezor::messages::shadownote::ShadowNoteSignAddExtraRequest &v);
 
-void read(::hw::trezor::messages::bytecoin::BytecoinSignAddInputRequest &v, iterator s, iterator e);
-std::string write(const ::hw::trezor::messages::bytecoin::BytecoinSignAddInputRequest &v);
+void read(::hw::trezor::messages::shadownote::ShadowNoteSignAddInputRequest &v, iterator s, iterator e);
+std::string write(const ::hw::trezor::messages::shadownote::ShadowNoteSignAddInputRequest &v);
 
-void read(::hw::trezor::messages::bytecoin::BytecoinSignAddOutputRequest &v, iterator s, iterator e);
-std::string write(const ::hw::trezor::messages::bytecoin::BytecoinSignAddOutputRequest &v);
+void read(::hw::trezor::messages::shadownote::ShadowNoteSignAddOutputRequest &v, iterator s, iterator e);
+std::string write(const ::hw::trezor::messages::shadownote::ShadowNoteSignAddOutputRequest &v);
 
-void read(::hw::trezor::messages::bytecoin::BytecoinSignAddOutputResponse &v, iterator s, iterator e);
-std::string write(const ::hw::trezor::messages::bytecoin::BytecoinSignAddOutputResponse &v);
+void read(::hw::trezor::messages::shadownote::ShadowNoteSignAddOutputResponse &v, iterator s, iterator e);
+std::string write(const ::hw::trezor::messages::shadownote::ShadowNoteSignAddOutputResponse &v);
 
-void read(::hw::trezor::messages::bytecoin::BytecoinSignGetC0Request &v, iterator s, iterator e);
-std::string write(const ::hw::trezor::messages::bytecoin::BytecoinSignGetC0Request &v);
+void read(::hw::trezor::messages::shadownote::ShadowNoteSignGetC0Request &v, iterator s, iterator e);
+std::string write(const ::hw::trezor::messages::shadownote::ShadowNoteSignGetC0Request &v);
 
-void read(::hw::trezor::messages::bytecoin::BytecoinSignGetC0Response &v, iterator s, iterator e);
-std::string write(const ::hw::trezor::messages::bytecoin::BytecoinSignGetC0Response &v);
+void read(::hw::trezor::messages::shadownote::ShadowNoteSignGetC0Response &v, iterator s, iterator e);
+std::string write(const ::hw::trezor::messages::shadownote::ShadowNoteSignGetC0Response &v);
 
-void read(::hw::trezor::messages::bytecoin::BytecoinSignStartRequest &v, iterator s, iterator e);
-std::string write(const ::hw::trezor::messages::bytecoin::BytecoinSignStartRequest &v);
+void read(::hw::trezor::messages::shadownote::ShadowNoteSignStartRequest &v, iterator s, iterator e);
+std::string write(const ::hw::trezor::messages::shadownote::ShadowNoteSignStartRequest &v);
 
-void read(::hw::trezor::messages::bytecoin::BytecoinSignStepAMoreDataRequest &v, iterator s, iterator e);
-std::string write(const ::hw::trezor::messages::bytecoin::BytecoinSignStepAMoreDataRequest &v);
+void read(::hw::trezor::messages::shadownote::ShadowNoteSignStepAMoreDataRequest &v, iterator s, iterator e);
+std::string write(const ::hw::trezor::messages::shadownote::ShadowNoteSignStepAMoreDataRequest &v);
 
-void read(::hw::trezor::messages::bytecoin::BytecoinSignStepARequest &v, iterator s, iterator e);
-std::string write(const ::hw::trezor::messages::bytecoin::BytecoinSignStepARequest &v);
+void read(::hw::trezor::messages::shadownote::ShadowNoteSignStepARequest &v, iterator s, iterator e);
+std::string write(const ::hw::trezor::messages::shadownote::ShadowNoteSignStepARequest &v);
 
-void read(::hw::trezor::messages::bytecoin::BytecoinSignStepAResponse &v, iterator s, iterator e);
-std::string write(const ::hw::trezor::messages::bytecoin::BytecoinSignStepAResponse &v);
+void read(::hw::trezor::messages::shadownote::ShadowNoteSignStepAResponse &v, iterator s, iterator e);
+std::string write(const ::hw::trezor::messages::shadownote::ShadowNoteSignStepAResponse &v);
 
-void read(::hw::trezor::messages::bytecoin::BytecoinSignStepBRequest &v, iterator s, iterator e);
-std::string write(const ::hw::trezor::messages::bytecoin::BytecoinSignStepBRequest &v);
+void read(::hw::trezor::messages::shadownote::ShadowNoteSignStepBRequest &v, iterator s, iterator e);
+std::string write(const ::hw::trezor::messages::shadownote::ShadowNoteSignStepBRequest &v);
 
-void read(::hw::trezor::messages::bytecoin::BytecoinSignStepBResponse &v, iterator s, iterator e);
-std::string write(const ::hw::trezor::messages::bytecoin::BytecoinSignStepBResponse &v);
+void read(::hw::trezor::messages::shadownote::ShadowNoteSignStepBResponse &v, iterator s, iterator e);
+std::string write(const ::hw::trezor::messages::shadownote::ShadowNoteSignStepBResponse &v);
 
-void read(::hw::trezor::messages::bytecoin::BytecoinStartProofRequest &v, iterator s, iterator e);
-std::string write(const ::hw::trezor::messages::bytecoin::BytecoinStartProofRequest &v);
+void read(::hw::trezor::messages::shadownote::ShadowNoteStartProofRequest &v, iterator s, iterator e);
+std::string write(const ::hw::trezor::messages::shadownote::ShadowNoteStartProofRequest &v);
 
-void read(::hw::trezor::messages::bytecoin::BytecoinStartRequest &v, iterator s, iterator e);
-std::string write(const ::hw::trezor::messages::bytecoin::BytecoinStartRequest &v);
+void read(::hw::trezor::messages::shadownote::ShadowNoteStartRequest &v, iterator s, iterator e);
+std::string write(const ::hw::trezor::messages::shadownote::ShadowNoteStartRequest &v);
 
-void read(::hw::trezor::messages::bytecoin::BytecoinStartResponse &v, iterator s, iterator e);
-std::string write(const ::hw::trezor::messages::bytecoin::BytecoinStartResponse &v);
+void read(::hw::trezor::messages::shadownote::ShadowNoteStartResponse &v, iterator s, iterator e);
+std::string write(const ::hw::trezor::messages::shadownote::ShadowNoteStartResponse &v);
 
 }  // namespace protobuf
